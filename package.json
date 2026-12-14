@@ -5,7 +5,7 @@
   "main": "index.js",
   "private": true,
   "scripts": {
-    "test": "npx nyc --check-coverage --lines 85 node ./node_modules/mocha/bin/mocha test/*.test.js",
+    "test": "node --test --test-concurrency=1 --test-force-exit --test-timeout=30000 --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=85 test/*.test.js",
     "format": "npx standard --fix"
   },
   "repository": {
@@ -33,9 +33,7 @@
   "devDependencies": {
     "axios": "^1.16.1",
     "chai": "^6.2.2",
-    "jsonwebtoken": "^9.0.3",
-    "mocha": "^11.7.6",
-    "nyc": "^18.0.0"
+    "jsonwebtoken": "^9.0.3"
   },
   "overrides": {
     "diff": "^9.0.0",
