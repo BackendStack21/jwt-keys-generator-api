@@ -1,6 +1,6 @@
 'use strict'
 
-/* global describe, it */
+const { describe, it } = require('node:test')
 const expect = require('chai').expect
 const { spawn } = require('child_process')
 const axios = require('axios')
@@ -9,15 +9,10 @@ const jwt = require('jsonwebtoken')
 describe('JWT Generator API', () => {
   let server
 
-  it('initialize', async function () {
-    this.timeout(10000)
-
-    server = spawn('node', ['server.js'], {
-      shell: true,
-      detached: true,
-      stdio: 'inherit',
-      env: {
-      }
+  it('initialize', { timeout: 10000 }, async function () {
+    // The preload lets the server exit cleanly on shutdown, so its coverage is written
+    server = spawn(process.execPath, ['--require', './test/exit-on-sigterm.js', 'server.js'], {
+      stdio: 'inherit'
     })
 
     // Wait for the server to become healthy instead of a fixed delay,
@@ -134,9 +129,7 @@ describe('JWT Generator API', () => {
 
   const RSA_BITS = [1024, 2048, 3072, 4096]
   RSA_BITS.forEach(bits => {
-    it(`should get RSA ${bits} bits key`, async function () {
-      this.timeout(5000)
-
+    it(`should get RSA ${bits} bits key`, { timeout: 5000 }, async function () {
       const url = `http://localhost:3000/api/generate/RS256?bits=${bits}`
 
       const options = {
@@ -152,9 +145,7 @@ describe('JWT Generator API', () => {
 
   const ASYMMETRIC_ALGORITHMS = ['RS256', 'RS384', 'RS512', 'ES256', 'ES384', 'ES512', 'PS256', 'PS384', 'PS512']
   ASYMMETRIC_ALGORITHMS.forEach(algorithm => {
-    it(`should get valid ${algorithm} key`, async function () {
-      this.timeout(5000)
-
+    it(`should get valid ${algorithm} key`, { timeout: 5000 }, async function () {
       const url = `http://localhost:3000/api/generate/${algorithm}`
 
       const options = {
@@ -172,9 +163,8 @@ describe('JWT Generator API', () => {
     })
   })
 
-  it('shutdown', function (done) {
-    process.kill(-server.pid)
-
-    done()
+  it('shutdown', function (t, done) {
+    server.once('exit', () => done())
+    server.kill('SIGTERM')
   })
 })
